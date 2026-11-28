@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launch Radar — pre-token protocols ranked by implied airdrop value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <div>
+      <h1>Launch Radar</h1>
+      <p class="tagline">Protocols that record no token yet, ranked by the airdrop value their launch is expected to put in farmers' hands.</p>
+    </div>
+  </div>
+  <div class="snapshot-meta" id="snapshotMeta"></div>
+</header>
+
+<section class="stats" id="stats" aria-label="Board summary"></section>
+
+<section class="charts" aria-label="Summary charts">
+  <figure class="chart-card">
+    <figcaption>Top 10 by expected airdrop value <span class="est">estimate</span></figcaption>
+    <div id="chartTop"></div>
+  </figure>
+  <figure class="chart-card">
+    <figcaption>Expected airdrop pool by category <span class="est">estimate</span></figcaption>
+    <div id="chartCats"></div>
+  </figure>
+</section>
+
+<main>
+  <section id="detail" class="detail" hidden></section>
+
+  <section class="board" aria-label="Ranked board">
+    <div class="controls">
+      <label class="search">Search
+        <input id="q" type="search" placeholder="name or slug…" autocomplete="off">
+      </label>
+      <label>Chain
+        <select id="chainSel"><option value="">All chains</option></select>
+      </label>
+      <label>Category
+        <select id="catSel"><option value="">All categories</option></select>
+      </label>
+      <label>Min TVL
+        <select id="tvlSel">
+          <option value="0">Any</option>
+          <option value="5000000">$5M</option>
+          <option value="25000000">$25M</option>
+          <option value="50000000">$50M (watchlist floor)</option>
+          <option value="100000000">$100M</option>
+          <option value="500000000">$500M</option>
+        </select>
+      </label>
+      <label class="check">
+        <input id="watchOnly" type="checkbox"> Watchlist only
+      </label>
+      <label>Sort
+        <select id="sortSel">
+          <option value="rank">Expected value</option>
+          <option value="tvl">TVL</option>
+          <option value="change">7d momentum</option>
+          <option value="prob">Launch probability</option>
+          <option value="fdv">Implied FDV</option>
+        </select>
+      </label>
+      <span class="count" id="rowCount"></span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="num">#</th><th>Protocol</th><th>Category</th><th>Chains</th>
+            <th class="num">TVL</th><th class="num">7d</th><th class="num">Implied FDV</th>
+            <th class="num">Launch prob.</th><th class="num">Expected value</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <p class="board-note">Every figure on this board is a model estimate, not a fact and not a promise: the methodology below shows exactly how each one is computed from the snapshot. “Records no token” is DefiLlama's record, not proof a token does not exist.</p>
+  </section>
+
+  <section class="method" id="method" aria-label="Methodology">
+    <h2>How the radar works</h2>
+    <div class="method-grid">
+      <div>
+        <h3>The model</h3>
+        <p>For every protocol that records no token, the radar estimates what its launch would be worth in four steps, all from the snapshot's own fields:</p>
+        <ol>
+          <li><strong>Peer multiple.</strong> Protocols whose token already trades give a market-cap/TVL multiple for their category (DefiLlama's market cap stands in for FDV). A category's multiple is its peers' median, shrunk toward the all-category median when peers are few.</li>
+          <li><strong>Implied FDV.</strong> TVL × peer multiple, adjusted by 7-day TVL momentum (a ±60% week moves it at most ±25%) and by track record: the longer a protocol has run with no token, the more of its multiple it keeps, up to three years.</li>
+          <li><strong>Airdrop pool.</strong> A stated assumption: 10% of implied FDV reaches the community at launch. The expected pool is that 10%, shown per protocol in its detail view.</li>
+          <li><strong>Launch probability.</strong> Measured, not guessed: the share of the protocol's category peers that already record a token, Laplace-smoothed. Categories that launch tokens often give their pre-token members a higher prior.</li>
+        </ol>
+        <p>The board ranks by <em>expected value</em> = implied FDV × 10% × launch probability × structural factor. Open any row to see its own arithmetic, factor by factor.</p>
+      </div>
+      <div>
+        <h3>Structural adjustment</h3>
+        <p>Some protocols that record no token are not launch candidates at all: a wrapped, staked or bridged product of a token that already trades (WBTC is Bitcoin, not a future launch), a new version of a tokenised protocol, or an exchange product. The radar applies the snapshot's own watchlist tests board-wide — category, name patterns, exchange prefixes — and keeps only 5% of such a protocol's expected pool, because its TVL mostly belongs to the existing token. The adjustment is shown on the row's detail view whenever it applies, never hidden.</p>
+        <h3>What this is not</h3>
+        <p>The radar does not predict whether or when any protocol issues a token. An implied value is this model's claim from one frozen snapshot, not a valuation and not financial advice. Farm plans are generated from each protocol's category, chains and size; their costs are planning estimates in ranges, and any protocol can change its rules, or never launch, at any time. Data: the sealed DefiLlama snapshot named in the header; nothing on this page is fetched or updated.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Launch Radar — built from a sealed DefiLlama snapshot. All values are estimates produced by the model described above; verify before you farm.</p>
+</footer>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
